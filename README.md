@@ -382,7 +382,7 @@ Possible next improvements: automated tests, per-variant inventory, delivery-slo
 **Saurabh Raj**
 
 - GitHub: [@saurabh010904-lab](https://github.com/saurabh010904-lab)
-- LinkedIn: [Saurabh Prajapat](https://linkedin.com/in/saurabh-prajapat)
+- LinkedIn: [Saurabh Prajapat](https://www.linkedin.com/in/saurabh-prajapat/)
 - Portfolio: [saurabh-raj-portfolio.onrender.com](https://saurabh-raj-portfolio.onrender.com)
 
 ---
