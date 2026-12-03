@@ -1,0 +1,85 @@
+<nav class="gc-navbar py-2">
+  <div class="container d-flex align-items-center gap-3 flex-wrap">
+    <a href="/" class="gc-logo">🥬<span>Green</span><span class="dot">Cart</span></a>
+
+    <div class="gc-search d-none d-md-flex">
+      <i class="bi bi-search text-muted"></i>
+      <input type="text" id="gcSearchInput" placeholder="Search for atta, dal, oil, milk...">
+      <div class="gc-search-suggestions" id="gcSearchSuggestions"></div>
+    </div>
+
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <a href="/" class="d-none d-lg-inline text-reset small fw-semibold <%= currentPath === '/' ? 'text-brand' : '' %>">
+        <i class="bi bi-house-door"></i> Home
+      </a>
+      <a href="/categories" class="d-none d-lg-inline text-reset small fw-semibold <%= currentPath.startsWith('/categor') ? 'text-brand' : '' %>">
+        <i class="bi bi-grid"></i> Categories
+      </a>
+      <a href="/ai-tools" class="d-none d-lg-inline text-reset small fw-semibold text-brand">
+        <i class="bi bi-stars"></i> AI Tools
+      </a>
+
+      <% if (user) { %>
+        <a href="/sell" class="d-none d-lg-inline btn btn-sm btn-outline-brand"><i class="bi bi-plus-circle"></i> Sell</a>
+      <% } %>
+
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+
+      <a href="/wishlist" class="gc-icon-btn" title="Wishlist">
+        <i class="bi bi-heart"></i>
+      </a>
+
+      <a href="/cart" class="gc-icon-btn" title="Cart">
+        <i class="bi bi-bag"></i>
+        <span class="gc-badge" id="cartCountBadge">0</span>
+      </a>
+
+      <% if (user) { %>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-brand dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle me-1"></i><%= user.name.split(' ')[0] %>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+            <li><a class="dropdown-item" href="/my-orders">My Orders</a></li>
+            <li><a class="dropdown-item" href="/my-products">My Products</a></li>
+            <li><a class="dropdown-item" href="/addresses">Addresses</a></li>
+            <% if (user.role === 'admin') { %>
+              <li><a class="dropdown-item" href="/admin">Admin Dashboard</a></li>
+            <% } %>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#" onclick="gcLogout()">Logout</a></li>
+          </ul>
+        </div>
+      <% } else { %>
+        <a href="/login" class="btn btn-brand btn-sm">Login</a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="gc-search d-flex d-md-none mx-3 mt-2 mb-1">
+    <i class="bi bi-search text-muted"></i>
+    <input type="text" id="gcSearchInputMobile" placeholder="Search groceries...">
+  </div>
+
+  <div class="d-flex d-lg-none gap-2 mx-3 mt-2 mb-1 overflow-auto">
+    <a href="/" class="btn btn-sm btn-outline-brand flex-shrink-0"><i class="bi bi-house-door"></i> Home</a>
+    <a href="/categories" class="btn btn-sm btn-outline-brand flex-shrink-0"><i class="bi bi-grid"></i> Categories</a>
+    <a href="/ai-tools" class="btn btn-sm btn-outline-brand flex-shrink-0"><i class="bi bi-stars"></i> AI Tools</a>
+    <% if (user) { %>
+      <a href="/sell" class="btn btn-sm btn-outline-brand flex-shrink-0"><i class="bi bi-plus-circle"></i> Sell</a>
+    <% } %>
+  </div>
+</nav>
+
+<script>
+async function gcLogout() {
+  try {
+    await axios.post('/api/auth/logout');
+    window.location.href = '/';
+  } catch (e) { window.location.href = '/'; }
+}
+</script>
+

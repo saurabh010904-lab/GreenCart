@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>My Orders</span></nav>
+  <h4 class="mb-4"><i class="bi bi-box-seam"></i> My Orders</h4>
+
+  <% if (orders.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="bi bi-receipt" style="font-size:3rem;color:var(--text-muted)"></i>
+      <p class="text-muted mt-3">You haven't placed any orders yet.</p>
+      <a href="/products" class="btn btn-brand">Start Shopping</a>
+    </div>
+  <% } %>
+
+  <% const statusColors = { placed:'secondary', confirmed:'info', packed:'info', out_for_delivery:'warning', delivered:'success', cancelled:'danger' }; %>
+  <% orders.forEach(order => { %>
+    <div class="gc-card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <div class="fw-semibold">Order #<%= order.orderNumber %></div>
+          <div class="small text-muted"><%= new Date(order.createdAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) %> · <%= order.items.length %> item(s) · ₹<%= order.grandTotal.toFixed(2) %></div>
+        </div>
+        <span class="badge bg-<%= statusColors[order.orderStatus] || 'secondary' %> text-capitalize"><%= order.orderStatus.replace(/_/g,' ') %></span>
+      </div>
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        <% order.items.slice(0,4).forEach(item => { %>
+          <img src="<%= item.image || '/images/placeholder.svg' %>" width="44" height="44" style="object-fit:contain" class="border rounded p-1">
+        <% }) %>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <a href="/my-orders/<%= order._id %>" class="btn btn-sm btn-outline-brand">View Details</a>
+        <% if (!['delivered','cancelled','out_for_delivery'].includes(order.orderStatus)) { %>
+          <button class="btn btn-sm btn-link text-danger" onclick="cancelOrder('<%= order._id %>')">Cancel Order</button>
+        <% } %>
+      </div>
+    </div>
+  <% }) %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+async function cancelOrder(id) {
+  if (!confirm('Are you sure you want to cancel this order?')) return;
+  try {
+    await axios.patch(`/api/orders/${id}/cancel`, { reason: 'Cancelled by customer' });
+    gcToast('Order cancelled');
+    setTimeout(() => location.reload(), 800);
+  } catch (err) { gcHandleError(err); }
+}
+</script>
+</body>
+</html>

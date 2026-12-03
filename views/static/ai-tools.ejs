@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>AI Kitchen Tools</span></nav>
+
+  <div class="gc-hero mb-4">
+    <h2 class="fw-bold mb-2"><i class="bi bi-stars"></i> AI Kitchen Tools</h2>
+    <p class="mb-0">Recipes, meal plans, diet guidance, budget baskets &amp; smarter shopping — all powered by AI, grounded in our real catalog.</p>
+  </div>
+
+  <% if (!user) { %>
+    <div class="alert alert-warning">Please <a href="/login">login</a> to use AI tools.</div>
+  <% } else { %>
+
+  <ul class="nav nav-pills mb-4 flex-wrap gap-2" id="aiTabs">
+    <li class="nav-item"><button class="nav-link active btn btn-sm btn-outline-brand" data-tab="recipe">Recipe Generator</button></li>
+    <li class="nav-item"><button class="nav-link btn btn-sm btn-outline-brand" data-tab="meal">Meal Planner</button></li>
+    <li class="nav-item"><button class="nav-link btn btn-sm btn-outline-brand" data-tab="diet">Diet Recommendation</button></li>
+    <li class="nav-item"><button class="nav-link btn btn-sm btn-outline-brand" data-tab="budget">Budget Planner</button></li>
+    <li class="nav-item"><button class="nav-link btn btn-sm btn-outline-brand" data-tab="smartcart">Smart Cart</button></li>
+    <li class="nav-item"><button class="nav-link btn btn-sm btn-outline-brand" data-tab="recs">Product Picks</button></li>
+  </ul>
+
+  <!-- Recipe Generator -->
+  <div class="ai-panel" id="panel-recipe">
+    <div class="gc-card p-4">
+      <h6 class="mb-3">🍳 AI Recipe Generator</h6>
+      <form id="recipeForm" class="row g-2">
+        <div class="col-md-5"><input class="form-control" id="recipeIngredients" placeholder="Ingredients (e.g. paneer, tomato, onion)" required></div>
+        <div class="col-md-3"><input class="form-control" id="recipeCuisine" placeholder="Cuisine (optional)"></div>
+        <div class="col-md-2"><input type="number" class="form-control" id="recipeServings" placeholder="Servings" value="2"></div>
+        <div class="col-md-2"><button class="btn btn-brand w-100" type="submit">Generate</button></div>
+      </form>
+      <div id="recipeResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Meal Planner -->
+  <div class="ai-panel d-none" id="panel-meal">
+    <div class="gc-card p-4">
+      <h6 class="mb-3">📅 AI Meal Planner</h6>
+      <form id="mealForm" class="row g-2">
+        <div class="col-md-3"><input type="number" class="form-control" id="mealDays" placeholder="Days" value="7"></div>
+        <div class="col-md-3"><input class="form-control" id="mealDietType" placeholder="Diet type (veg/vegan...)"></div>
+        <div class="col-md-3"><input class="form-control" id="mealGoal" placeholder="Goal (weight loss...)"></div>
+        <div class="col-md-3"><button class="btn btn-brand w-100" type="submit">Plan My Week</button></div>
+      </form>
+      <div id="mealResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Diet Recommendation -->
+  <div class="ai-panel d-none" id="panel-diet">
+    <div class="gc-card p-4">
+      <h6 class="mb-3">🥗 AI Diet Recommendation</h6>
+      <form id="dietForm" class="row g-2">
+        <div class="col-md-2"><input type="number" class="form-control" id="dietAge" placeholder="Age"></div>
+        <div class="col-md-2"><input type="number" class="form-control" id="dietWeight" placeholder="Weight (kg)"></div>
+        <div class="col-md-2"><input type="number" class="form-control" id="dietHeight" placeholder="Height (cm)"></div>
+        <div class="col-md-3"><input class="form-control" id="dietGoal" placeholder="Goal"></div>
+        <div class="col-md-3"><input class="form-control" id="dietType2" placeholder="Diet type"></div>
+        <div class="col-md-9"><input class="form-control" id="dietAllergies" placeholder="Allergies (comma separated)"></div>
+        <div class="col-md-3"><button class="btn btn-brand w-100" type="submit">Get Recommendation</button></div>
+      </form>
+      <div id="dietResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Budget Planner -->
+  <div class="ai-panel d-none" id="panel-budget">
+    <div class="gc-card p-4">
+      <h6 class="mb-3">💰 AI Budget Planner</h6>
+      <form id="budgetForm" class="row g-2">
+        <div class="col-md-3"><input type="number" class="form-control" id="budgetAmount" placeholder="Budget (₹)" required></div>
+        <div class="col-md-3"><input type="number" class="form-control" id="budgetFamily" placeholder="Family size" value="2"></div>
+        <div class="col-md-3"><input type="number" class="form-control" id="budgetDays" placeholder="Days" value="7"></div>
+        <div class="col-md-3"><button class="btn btn-brand w-100" type="submit">Plan Basket</button></div>
+      </form>
+      <div id="budgetResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Smart Cart -->
+  <div class="ai-panel d-none" id="panel-smartcart">
+    <div class="gc-card p-4">
+      <h6 class="mb-3">🛒 AI Smart Cart Suggestions</h6>
+      <p class="small text-muted">Analyzes your current cart and suggests items you might have missed.</p>
+      <button class="btn btn-brand" id="smartCartBtn">Analyze My Cart</button>
+      <div id="smartCartResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Product Recommendations -->
+  <div class="ai-panel d-none" id="panel-recs">
+    <div class="gc-card p-4">
+      <h6 class="mb-3">✨ AI Product Recommendations</h6>
+      <p class="small text-muted">Based on your recently viewed items and wishlist.</p>
+      <button class="btn btn-brand" id="recsBtn">Get My Picks</button>
+      <div id="recsResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+document.querySelectorAll('#aiTabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#aiTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.ai-panel').forEach(p => p.classList.add('d-none'));
+    document.getElementById('panel-' + btn.dataset.tab).classList.remove('d-none');
+  });
+});
+
+// ---- Recipe Generator ----
+document.getElementById('recipeForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const resultEl = document.getElementById('recipeResult');
+  await gcAiCall('/api/ai/recipe', {
+    ingredients: document.getElementById('recipeIngredients').value,
+    cuisine: document.getElementById('recipeCuisine').value,
+    servings: document.getElementById('recipeServings').value
+  }, resultEl, (data) => {
+    const r = data.recipe;
+    resultEl.innerHTML = `
+      <h5>${r.title}</h5>
+      <p class="text-muted small">${r.description || ''}</p>
+      <div class="small mb-2"><strong>Servings:</strong> ${r.servings} · <strong>Prep time:</strong> ${r.prepTimeMinutes} min</div>
+      <h6 class="mt-3">Ingredients</h6>
+      <ul class="small">${(r.ingredients||[]).map(i => `<li>${i.quantity} ${i.name}</li>`).join('')}</ul>
+      <h6 class="mt-3">Steps</h6>
+      <ol class="small">${(r.steps||[]).map(s => `<li>${s}</li>`).join('')}</ol>
+      ${data.matchedProducts?.length ? `<h6 class="mt-3">Shop the ingredients</h6><div class="row g-2">${data.matchedProducts.map(p => `<div class="col-6 col-md-3"><div class="gc-card p-2 small"><div class="fw-semibold text-truncate">${p.name}</div><div>₹${p.price}</div><button class="gc-add-btn gc-add-to-cart-btn mt-1" data-product-id="${p._id}">ADD +</button></div></div>`).join('')}</div>` : ''}
+    `;
+  });
+});
+
+// ---- Meal Planner ----
+document.getElementById('mealForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const resultEl = document.getElementById('mealResult');
+  await gcAiCall('/api/ai/meal-planner', {
+    days: document.getElementById('mealDays').value,
+    dietType: document.getElementById('mealDietType').value,
+    goal: document.getElementById('mealGoal').value
+  }, resultEl, (data) => {
+    const plan = data.plan;
+    resultEl.innerHTML = (plan.days||[]).map(d => `
+      <div class="gc-card p-3 mb-2">
+        <strong>${d.day}</strong>
+        <ul class="small mb-0 mt-1">${(d.meals||[]).map(m => `<li>${m.type}: ${m.name} (${m.calories} kcal)</li>`).join('')}</ul>
+      </div>`).join('') + `<h6 class="mt-3">Grocery List</h6><div class="small">${(plan.groceryList||[]).join(', ')}</div>`;
+  });
+});
+
+// ---- Diet Recommendation ----
+document.getElementById('dietForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const resultEl = document.getElementById('dietResult');
+  await gcAiCall('/api/ai/diet-recommendation', {
+    age: document.getElementById('dietAge').value,
+    weightKg: document.getElementById('dietWeight').value,
+    heightCm: document.getElementById('dietHeight').value,
+    goal: document.getElementById('dietGoal').value,
+    dietType: document.getElementById('dietType2').value,
+    allergies: document.getElementById('dietAllergies').value
+  }, resultEl, (data) => {
+    const r = data.recommendation;
+    resultEl.innerHTML = `
+      <p>${r.summary}</p>
+      <div class="small mb-2"><strong>Daily Calorie Target:</strong> ${r.dailyCalorieTarget} kcal</div>
+      <div class="small mb-2"><strong>Macros:</strong> Protein ${r.macros?.protein}, Carbs ${r.macros?.carbs}, Fat ${r.macros?.fat}</div>
+      <div class="small mb-2"><strong>Recommended:</strong> ${(r.recommendedFoods||[]).join(', ')}</div>
+      <div class="small mb-2"><strong>Avoid:</strong> ${(r.foodsToAvoid||[]).join(', ')}</div>
+      <div class="alert alert-warning small mt-3">${r.disclaimer}</div>
+    `;
+  });
+});
+
+// ---- Budget Planner ----
+document.getElementById('budgetForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const resultEl = document.getElementById('budgetResult');
+  await gcAiCall('/api/ai/budget-planner', {
+    budget: document.getElementById('budgetAmount').value,
+    familySize: document.getElementById('budgetFamily').value,
+    days: document.getElementById('budgetDays').value
+  }, resultEl, (data) => {
+    const p = data.plan;
+    resultEl.innerHTML = `
+      <div class="small mb-2"><strong>Estimated Total:</strong> ₹${p.totalEstimated}</div>
+      <table class="table table-sm"><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+      <tbody>${(p.items||[]).map(i => `<tr><td>${i.name}</td><td>${i.quantity}</td><td>₹${i.price}</td></tr>`).join('')}</tbody></table>
+      <div class="small text-muted mt-2">${(p.tips||[]).join(' · ')}</div>
+    `;
+  });
+});
+
+// ---- Smart Cart ----
+document.getElementById('smartCartBtn')?.addEventListener('click', async () => {
+  const resultEl = document.getElementById('smartCartResult');
+  try {
+    const { data: cartData } = await axios.get('/api/cart');
+    const cartItems = cartData.cart.items.filter(i => !i.savedForLater).map(i => ({ name: i.product?.name, quantity: i.quantity }));
+    if (!cartItems.length) { resultEl.innerHTML = '<p class="text-muted small">Your cart is empty — add some items first.</p>'; return; }
+    await gcAiCall('/api/ai/smart-cart', { cartItems }, resultEl, (data) => {
+      const s = data.suggestions;
+      resultEl.innerHTML = `
+        <h6>You might also need</h6>
+        <div class="mb-3">${(s.complementary||[]).map(c => `<span class="badge bg-brand-light text-brand me-1 mb-1">${c}</span>`).join('') || '<span class="text-muted small">None found</span>'}</div>
+        <h6>Smart Swaps</h6>
+        <ul class="small">${(s.swaps||[]).map(sw => `<li>${sw.from} → <strong>${sw.to}</strong>: ${sw.reason}</li>`).join('') || '<li class="text-muted">No swaps suggested</li>'}</ul>
+        <p class="small text-muted">${s.note || ''}</p>
+      `;
+    });
+  } catch (err) { resultEl.innerHTML = '<p class="text-danger small">Could not load cart.</p>'; }
+});
+
+// ---- Product Recommendations ----
+document.getElementById('recsBtn')?.addEventListener('click', async () => {
+  const resultEl = document.getElementById('recsResult');
+  await gcAiCall('/api/ai/recommendations', { recentlyViewedNames: [], wishlistNames: [] }, resultEl, (data) => {
+    resultEl.innerHTML = `<p class="small text-muted">${data.reason || ''}</p><div class="row g-2">${(data.products||[]).map(p => `
+      <div class="col-6 col-md-3"><div class="gc-card p-2 small"><div class="fw-semibold text-truncate">${p.name}</div><div>₹${p.price}</div><button class="gc-add-btn gc-add-to-cart-btn mt-1" data-product-id="${p._id}">ADD +</button></div></div>`).join('') || '<p class="text-muted small">No matches found yet — browse a few products first.</p>'}</div>`;
+  });
+});
+</script>
+</body>
+</html>

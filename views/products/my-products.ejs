@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>My Products</span></nav>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-shop"></i> My Listed Products</h4>
+    <a href="/sell" class="btn btn-brand">+ List New Product</a>
+  </div>
+
+  <% if (products.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="bi bi-box-seam" style="font-size:3rem;color:var(--text-muted)"></i>
+      <p class="text-muted mt-3">You haven't listed any products yet.</p>
+      <a href="/sell" class="btn btn-brand">List Your First Product</a>
+    </div>
+  <% } %>
+
+  <div class="row g-3">
+    <% products.forEach(p => { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="gc-card p-3">
+          <div class="d-flex gap-3">
+            <img src="<%= p.images?.[0] || '/images/placeholder.svg' %>" width="60" height="60" style="object-fit:contain" class="border rounded">
+            <div class="flex-grow-1">
+              <div class="fw-semibold small"><%= p.name %></div>
+              <div class="small text-muted"><%= p.category?.name %></div>
+              <div class="small">₹<%= p.price %> · Stock: <%= p.stock %></div>
+              <% if (!p.isActive) { %><span class="badge bg-secondary mt-1">Removed</span><% } %>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <a href="/sell?edit=<%= p._id %>" class="btn btn-sm btn-outline-brand flex-fill">Edit</a>
+            <% if (p.isActive) { %>
+              <button class="btn btn-sm btn-link text-danger" onclick="deleteMyProduct('<%= p._id %>')">Delete</button>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+async function deleteMyProduct(id) {
+  if (!confirm('Remove this product listing? It will no longer be visible to shoppers.')) return;
+  try {
+    await axios.delete(`/api/products/${id}`);
+    gcToast('Product removed');
+    setTimeout(() => location.reload(), 600);
+  } catch (err) { gcHandleError(err); }
+}
+</script>
+</body>
+</html>
+EOF

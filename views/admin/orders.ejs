@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/admin-header') %>
+
+<h4 class="mb-4">Manage Orders</h4>
+<div class="gc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td class="small"><%= o.orderNumber %></td>
+            <td class="small"><%= o.user?.name %><br><span class="text-muted"><%= o.user?.email %></span></td>
+            <td class="small">₹<%= o.grandTotal.toFixed(2) %></td>
+            <td class="small"><%= o.paymentMethod %> (<%= o.paymentStatus %>)</td>
+            <td><span class="badge bg-secondary text-capitalize"><%= o.orderStatus.replace(/_/g,' ') %></span></td>
+            <td>
+              <select class="form-select form-select-sm" style="width:150px" onchange="updateStatus('<%= o._id %>', this.value)">
+                <% ['placed','confirmed','packed','out_for_delivery','delivered','cancelled'].forEach(s => { %>
+                  <option value="<%= s %>" <%= o.orderStatus === s ? 'selected' : '' %>><%= s.replace(/_/g,' ') %></option>
+                <% }) %>
+              </select>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (orders.length === 0) { %><tr><td colspan="6" class="text-center text-muted small py-3">No orders yet</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>
+<%- include('../partials/scripts') %>
+<script>
+async function updateStatus(id, status) {
+  try {
+    await axios.patch(`/admin/orders/${id}/status`, { status });
+    gcToast('Order status updated');
+  } catch (err) { gcHandleError(err); }
+}
+</script>
+</body>
+</html>

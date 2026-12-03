@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/admin-header') %>
+
+<h4 class="mb-4">Dashboard Overview</h4>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="gc-card p-3">
+      <div class="text-muted small">Total Revenue</div>
+      <h4 class="fw-bold text-brand mb-0">₹<%= stats.revenue.toFixed(2) %></h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="gc-card p-3">
+      <div class="text-muted small">Total Orders</div>
+      <h4 class="fw-bold mb-0"><%= stats.totalOrders %></h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="gc-card p-3">
+      <div class="text-muted small">Total Customers</div>
+      <h4 class="fw-bold mb-0"><%= stats.totalUsers %></h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="gc-card p-3">
+      <div class="text-muted small">Total Products</div>
+      <h4 class="fw-bold mb-0"><%= stats.totalProducts %></h4>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="gc-card p-3 mb-3">
+      <h6 class="mb-3">Recent Orders</h6>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <% recentOrders.forEach(o => { %>
+              <tr>
+                <td class="small"><%= o.orderNumber %></td>
+                <td class="small"><%= o.user?.name %></td>
+                <td class="small">₹<%= o.grandTotal.toFixed(2) %></td>
+                <td><span class="badge bg-secondary text-capitalize"><%= o.orderStatus.replace(/_/g,' ') %></span></td>
+              </tr>
+            <% }) %>
+            <% if (recentOrders.length === 0) { %><tr><td colspan="4" class="text-center text-muted small py-3">No orders yet</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="gc-card p-3">
+      <h6 class="mb-3">Low Stock Alerts</h6>
+      <% lowStock.forEach(p => { %>
+        <div class="d-flex justify-content-between small mb-2">
+          <span class="text-truncate" style="max-width:70%"><%= p.name %></span>
+          <span class="badge bg-danger"><%= p.stock %> left</span>
+        </div>
+      <% }) %>
+      <% if (lowStock.length === 0) { %><p class="text-muted small">All products well stocked.</p><% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head') %></head>
+<body>
+<%- include('partials/navbar') %>
+
+<main class="container my-4">
+  <!-- Hero -->
+  <section class="gc-hero mb-5 fade-in">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="badge gc-glass px-3 py-2 mb-3">⚡ Delivery in as fast as 10 minutes</span>
+        <h1 class="display-5 fw-bold mb-3">Groceries delivered<br>before you finish your chai ☕</h1>
+        <p class="mb-4 opacity-90">Fresh fruits, vegetables, snacks &amp; daily essentials — handpicked and delivered to your door.</p>
+        <a href="/products" class="btn btn-light btn-lg fw-bold text-brand">Start Shopping <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="col-lg-5 text-center d-none d-lg-block">
+        <div class="gc-glass p-4">
+          <i class="bi bi-basket3-fill" style="font-size:9rem;color:rgba(255,255,255,0.9)"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI feature strip -->
+  <section class="mb-5">
+    <div class="gc-card p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h5 class="mb-1"><i class="bi bi-stars text-brand"></i> New: AI Kitchen Tools</h5>
+        <p class="text-muted small mb-0">Recipe ideas, meal plans, diet tips &amp; budget baskets — powered by AI.</p>
+      </div>
+      <a href="/ai-tools" class="btn btn-outline-brand">Explore AI Tools</a>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Shop by Category</h4>
+      <a href="/categories" class="small text-brand">View all <i class="bi bi-chevron-right"></i></a>
+    </div>
+    <div class="row g-3">
+      <% if (categories && categories.length) { %>
+        <% categories.forEach(cat => { %>
+          <div class="col-4 col-md-2">
+            <a href="/category/<%= cat.slug %>" class="text-decoration-none text-reset">
+              <div class="gc-category-card">
+                <% if (cat.image) { %>
+                  <img src="<%= cat.image %>" alt="<%= cat.name %>" loading="lazy">
+                <% } else { %>
+                  <i class="bi bi-basket cat-icon d-block text-brand" style="font-size:2.5rem"></i>
+                <% } %>
+                <div class="small fw-semibold mt-1"><%= cat.name %></div>
+              </div>
+            </a>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <% for(let i=0;i<6;i++){ %>
+          <div class="col-4 col-md-2"><div class="skeleton" style="height:110px"></div></div>
+        <% } %>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Featured products -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Trending Now</h4>
+      <a href="/products" class="small text-brand">View all <i class="bi bi-chevron-right"></i></a>
+    </div>
+    <div class="row g-3">
+      <% if (featured && featured.length) { %>
+        <% featured.forEach(p => { %>
+          <div class="col-6 col-md-3 col-lg-2">
+            <%- include('partials/product-card', { p }) %>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="col-12">
+          <p class="text-muted text-center py-4">No featured products yet — add some from the Admin Dashboard.</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Gradient promo banner -->
+  <section class="mb-5">
+    <div class="rounded-4 p-4 p-md-5 text-white text-center" style="background: var(--gradient-warm)">
+      <h3 class="fw-bold mb-2">Free delivery on orders above ₹199</h3>
+      <p class="mb-0">Plus GST is calculated automatically at checkout. No hidden charges.</p>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>
+<%- include('partials/scripts') %>
+</body>
+</html>

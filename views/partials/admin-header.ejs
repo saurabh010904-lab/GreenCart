@@ -1,0 +1,20 @@
+<div class="d-flex" style="min-height:100vh">
+  <aside class="d-none d-lg-flex flex-column p-3" style="width:230px;background:var(--surface);border-right:1px solid var(--border)">
+    <div class="gc-logo mb-4">🥬<span>Green</span><span class="dot">Cart</span></div>
+    <div class="small text-muted mb-2 text-uppercase" style="font-size:0.7rem">Admin Panel</div>
+    <a href="/admin" class="p-2 rounded small mb-1 <%= currentPath === '/admin' ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+    <a href="/admin/products" class="p-2 rounded small mb-1 <%= currentPath.includes('/products') ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-box-seam me-2"></i>Products</a>
+    <a href="/admin/categories" class="p-2 rounded small mb-1 <%= currentPath.includes('/categories') ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-grid me-2"></i>Categories</a>
+    <a href="/admin/orders" class="p-2 rounded small mb-1 <%= currentPath.includes('/orders') ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-receipt me-2"></i>Orders</a>
+    <a href="/admin/users" class="p-2 rounded small mb-1 <%= currentPath.includes('/users') ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-people me-2"></i>Users</a>
+    <a href="/admin/coupons" class="p-2 rounded small mb-1 <%= currentPath.includes('/coupons') ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-ticket-perforated me-2"></i>Coupons</a>
+    <a href="/admin/banners" class="p-2 rounded small mb-1 <%= currentPath.includes('/banners') ? 'bg-brand-light text-brand fw-semibold' : 'text-reset' %>"><i class="bi bi-image me-2"></i>Banners</a>
+    <hr>
+    <a href="/" class="p-2 rounded small text-reset"><i class="bi bi-box-arrow-left me-2"></i>Back to Store</a>
+  </aside>
+
+  <div class="flex-grow-1 p-4" style="background:var(--bg)">
+    <div class="d-flex justify-content-between align-items-center mb-4 d-lg-none">
+      <div class="gc-logo">🥬 Admin</div>
+      <button class="theme-toggle" id="themeToggle"><i class="bi bi-moon-stars-fill"></i></button>
+    </div>

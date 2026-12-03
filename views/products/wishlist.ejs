@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>Wishlist</span></nav>
+  <h4 class="mb-4"><i class="bi bi-heart-fill text-danger"></i> My Wishlist</h4>
+  <div class="row g-3">
+    <% if (products.length === 0) { %>
+      <div class="col-12 text-center text-muted py-5">
+        <i class="bi bi-heart" style="font-size:3rem"></i>
+        <p class="mt-2">Your wishlist is empty. <a href="/products">Start shopping</a></p>
+      </div>
+    <% } %>
+    <% products.forEach(p => { %>
+      <div class="col-6 col-md-3 col-lg-2"><%- include('../partials/product-card', { p }) %></div>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

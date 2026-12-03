@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3">
+    <a href="/">Home</a> / <a href="/my-products">My Products</a> / <span><%= editingProduct ? 'Edit Product' : 'List a Product' %></span>
+  </nav>
+
+  <div class="gc-card p-4 mx-auto" style="max-width:640px">
+    <h4 class="mb-1"><%= editingProduct ? 'Edit Your Product' : 'List a New Product' %></h4>
+    <p class="text-muted small mb-4">
+      <% if (editingProduct) { %>
+        Only you (or an admin) can edit this listing.
+      <% } else { %>
+        Anyone with an account can list a product for sale on GreenCart.
+      <% } %>
+    </p>
+
+    <form id="sellForm" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Product Name</label>
+        <input class="form-control" name="name" value="<%= editingProduct?.name || '' %>" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Brand (optional)</label>
+        <input class="form-control" name="brand" value="<%= editingProduct?.brand || '' %>">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Category</label>
+        <select class="form-select" name="category" required>
+          <option value="">Select category</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c._id %>" <%= editingProduct && editingProduct.category.toString() === c._id.toString() ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="row g-2">
+        <div class="col-4">
+          <label class="form-label small fw-semibold">Price (₹)</label>
+          <input type="number" class="form-control" name="price" value="<%= editingProduct?.price || '' %>" required min="1">
+        </div>
+        <div class="col-4">
+          <label class="form-label small fw-semibold">MRP (₹)</label>
+          <input type="number" class="form-control" name="mrp" value="<%= editingProduct?.mrp || '' %>" required min="1">
+        </div>
+        <div class="col-4">
+          <label class="form-label small fw-semibold">Stock Qty</label>
+          <input type="number" class="form-control" name="stock" value="<%= editingProduct?.stock ?? 0 %>" min="0">
+        </div>
+      </div>
+      <div class="mb-3 mt-3">
+        <label class="form-label small fw-semibold">Unit (e.g. 500g, 1L, 1 pc)</label>
+        <input class="form-control" name="unit" value="<%= editingProduct?.unit || '' %>" placeholder="1 pc">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Description</label>
+        <textarea class="form-control" name="description" rows="3"><%= editingProduct?.description || '' %></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Product Images <% if (editingProduct) { %><span class="text-muted">(leave empty to keep current)</span><% } %></label>
+        <input type="file" class="form-control" name="images" multiple accept="image/*">
+        <% if (editingProduct?.images?.length) { %>
+          <div class="d-flex gap-2 mt-2">
+            <% editingProduct.images.forEach(img => { %>
+              <img src="<%= img %>" width="50" height="50" class="border rounded" style="object-fit:contain">
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <button class="btn btn-brand w-100" type="submit"><%= editingProduct ? 'Save Changes' : 'List Product' %></button>
+    </form>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+const editingId = "<%= editingProduct?._id || '' %>";
+
+document.getElementById('sellForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+
+  try {
+    if (editingId) {
+      await axios.patch(`/api/products/${editingId}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      gcToast('Product updated!');
+    } else {
+      await axios.post('/api/products', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      gcToast('Product listed successfully!');
+    }
+    setTimeout(() => window.location.href = '/my-products', 800);
+  } catch (err) {
+    gcHandleError(err);
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

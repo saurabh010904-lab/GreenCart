@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>Search</span></nav>
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="mb-0">Results for "<span id="searchQueryText"><%= q %></span>"</h5>
+    <button class="btn btn-outline-brand btn-sm" id="aiSearchBtn"><i class="bi bi-stars"></i> Try AI Search</button>
+  </div>
+  <div class="row g-3" id="searchResults">
+    <div class="col-12"><div class="gc-spinner"></div></div>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+const q = "<%= q %>";
+
+async function runNormalSearch() {
+  const grid = document.getElementById('searchResults');
+  try {
+    const { data } = await axios.get(`/api/products?search=${encodeURIComponent(q)}`);
+    renderResults(data.products);
+  } catch (e) { grid.innerHTML = '<div class="col-12 text-center text-muted py-5">Something went wrong.</div>'; }
+}
+
+async function runAiSearch() {
+  const grid = document.getElementById('searchResults');
+  grid.innerHTML = '<div class="col-12"><div class="gc-spinner"></div><p class="text-center text-muted small">AI is understanding your search...</p></div>';
+  try {
+    const { data } = await axios.post('/api/ai/search', { query: q });
+    renderResults(data.products);
+  } catch (e) { grid.innerHTML = `<div class="col-12 text-center text-muted py-5">${e.response?.data?.message || 'AI search failed.'}</div>`; }
+}
+
+function renderResults(products) {
+  const grid = document.getElementById('searchResults');
+  if (!products.length) {
+    grid.innerHTML = '<div class="col-12 text-center text-muted py-5">No products found. Try AI Search above for a smarter match.</div>';
+    return;
+  }
+  grid.innerHTML = products.map(p => `
+    <div class="col-6 col-md-3 col-lg-2">
+      <div class="gc-product-card">
+        <a href="/products/${p.slug}" class="text-decoration-none text-reset">
+          <div class="gc-product-img-wrap"><img src="${p.images?.[0] || '/images/placeholder.svg'}" alt="${p.name}"></div>
+          <div class="p-2">
+            <div class="small text-muted">${p.unit}</div>
+            <div class="fw-semibold small text-truncate">${p.name}</div>
+            <div class="fw-bold mt-1">₹${p.price}</div>
+          </div>
+        </a>
+        <div class="p-2 pt-0"><button class="gc-add-btn gc-add-to-cart-btn" data-product-id="${p._id}">ADD +</button></div>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('aiSearchBtn').addEventListener('click', runAiSearch);
+if (new URLSearchParams(location.search).get('ai') === '1') runAiSearch(); else runNormalSearch();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3">
+    <a href="/">Home</a> / <a href="/category/<%= product.category.slug %>"><%= product.category.name %></a> / <span><%= product.name %></span>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="gc-card p-3">
+        <div class="gc-product-img-wrap" style="aspect-ratio:1/1;border-radius:12px">
+          <img id="mainImage" src="<%= product.images?.[0] || '/images/placeholder.svg' %>" alt="<%= product.name %>" class="w-100 h-100" style="object-fit:contain">
+        </div>
+        <% if (product.images && product.images.length > 1) { %>
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <% product.images.forEach(img => { %>
+              <img src="<%= img %>" class="border rounded" width="60" height="60" style="object-fit:contain;cursor:pointer" onclick="document.getElementById('mainImage').src='<%= img %>'">
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <span class="text-muted small"><%= product.brand %></span>
+      <h3 class="fw-bold"><%= product.name %></h3>
+      <div class="text-muted small mb-2"><%= product.unit %></div>
+      <% if (product.createdBy) { %>
+        <div class="small text-muted mb-2"><i class="bi bi-person-badge"></i> Listed by <%= product.createdBy.name %></div>
+      <% } %>
+      <% if (canManageProduct) { %>
+        <div class="d-flex gap-2 mb-3">
+          <a href="/sell?edit=<%= product._id %>" class="btn btn-sm btn-outline-brand"><i class="bi bi-pencil"></i> Edit Listing</a>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteThisProduct()"><i class="bi bi-trash"></i> Delete Listing</button>
+        </div>
+      <% } %>
+      <% if (product.ratingsCount > 0) { %>
+        <div class="mb-2"><span class="badge bg-brand-light text-brand"><i class="bi bi-star-fill"></i> <%= product.ratingsAverage %></span> <span class="small text-muted"><%= product.ratingsCount %> ratings</span></div>
+      <% } %>
+
+      <div class="d-flex align-items-baseline gap-2 mb-3">
+        <span class="fs-3 fw-bold">₹<%= product.price %></span>
+        <% if (product.mrp > product.price) { %><span class="text-muted text-decoration-line-through">₹<%= product.mrp %></span><% } %>
+      </div>
+
+      <% if (product.variants && product.variants.length) { %>
+        <div class="mb-3">
+          <div class="small fw-semibold mb-2">Select Variant</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <% product.variants.forEach((v, i) => { %>
+              <button class="btn btn-sm btn-outline-brand variant-btn <%= i===0 ? 'active' : '' %>" data-label="<%= v.label %>" data-price="<%= v.price %>"><%= v.label %></button>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (product.isInStock) { %>
+        <button class="btn btn-brand px-5 gc-add-to-cart-btn" data-product-id="<%= product._id %>">Add to Cart</button>
+      <% } else { %>
+        <button class="btn btn-secondary px-5" disabled>Out of Stock</button>
+      <% } %>
+      <button class="btn btn-outline-brand ms-2 gc-wishlist-btn" data-product-id="<%= product._id %>"><i class="bi bi-heart"></i></button>
+
+      <hr class="my-4">
+      <h6>Product Description</h6>
+      <p class="text-muted small"><%= product.description || 'No description available.' %></p>
+
+      <% if (product.nutrition && (product.nutrition.calories || (product.nutrition.tags||[]).length)) { %>
+        <h6 class="mt-4">Nutrition Info</h6>
+        <div class="row small text-muted g-2">
+          <div class="col-4">Calories: <%= product.nutrition.calories || '-' %></div>
+          <div class="col-4">Protein: <%= product.nutrition.protein || '-' %>g</div>
+          <div class="col-4">Carbs: <%= product.nutrition.carbs || '-' %>g</div>
+        </div>
+        <div class="mt-2">
+          <% (product.nutrition.tags || []).forEach(t => { %><span class="badge bg-brand-light text-brand me-1"><%= t %></span><% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <section class="mt-5">
+    <h5 class="mb-3">Customer Reviews</h5>
+    <% if (user) { %>
+      <form id="reviewForm" class="gc-card p-3 mb-4">
+        <div class="mb-2">
+          <select class="form-select form-select-sm w-auto d-inline-block" id="ratingSelect">
+            <option value="5" <%= myReview?.rating === 5 ? 'selected' : '' %>>★★★★★</option>
+            <option value="4" <%= myReview?.rating === 4 ? 'selected' : '' %>>★★★★</option>
+            <option value="3" <%= myReview?.rating === 3 ? 'selected' : '' %>>★★★</option>
+            <option value="2" <%= myReview?.rating === 2 ? 'selected' : '' %>>★★</option>
+            <option value="1" <%= myReview?.rating === 1 ? 'selected' : '' %>>★</option>
+          </select>
+        </div>
+        <textarea class="form-control mb-2" id="commentInput" rows="2" placeholder="Share your experience..."><%= myReview?.comment || '' %></textarea>
+        <button class="btn btn-brand btn-sm" type="submit"><%= myReview ? 'Update Review' : 'Submit Review' %></button>
+      </form>
+    <% } %>
+    <% if (reviews.length === 0) { %>
+      <p class="text-muted small">No reviews yet. Be the first to review this product!</p>
+    <% } %>
+    <% reviews.forEach(r => { %>
+      <div class="gc-card p-3 mb-2">
+        <div class="d-flex justify-content-between align-items-start">
+          <strong class="small"><%= r.user?.name || 'Anonymous' %></strong>
+          <div class="d-flex align-items-center gap-2">
+            <span class="small text-warning"><%= '★'.repeat(r.rating) %></span>
+            <% if (user && (user.role === 'admin' || (r.user && r.user._id.toString() === user._id.toString()))) { %>
+              <button class="btn btn-sm btn-link text-danger p-0" onclick="deleteReview('<%= r._id %>')" title="Delete review"><i class="bi bi-trash"></i></button>
+            <% } %>
+          </div>
+        </div>
+        <p class="small text-muted mb-0 mt-1"><%= r.comment %></p>
+      </div>
+    <% }) %>
+  </section>
+
+  <!-- Related products -->
+  <% if (related.length) { %>
+  <section class="mt-5">
+    <h5 class="mb-3">Related Products</h5>
+    <div class="row g-3">
+      <% related.forEach(p => { %>
+        <div class="col-6 col-md-3 col-lg-2"><%- include('../partials/product-card', { p }) %></div>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+document.querySelectorAll('.variant-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector('.gc-add-to-cart-btn').dataset.variant = btn.dataset.label;
+  });
+});
+
+const reviewForm = document.getElementById('reviewForm');
+if (reviewForm) {
+  reviewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post('/api/products/<%= product._id %>/reviews', {
+        rating: document.getElementById('ratingSelect').value,
+        comment: document.getElementById('commentInput').value
+      });
+      gcToast('Review submitted!');
+      setTimeout(() => location.reload(), 800);
+    } catch (err) { gcHandleError(err); }
+  });
+}
+
+async function deleteReview(reviewId) {
+  if (!confirm('Delete this review?')) return;
+  try {
+    await axios.delete(`/api/reviews/${reviewId}`);
+    gcToast('Review deleted');
+    setTimeout(() => location.reload(), 600);
+  } catch (err) { gcHandleError(err); }
+}
+
+async function deleteThisProduct() {
+  if (!confirm('Delete this product listing? This cannot be undone.')) return;
+  try {
+    await axios.delete('/api/products/<%= product._id %>');
+    gcToast('Product removed');
+    setTimeout(() => window.location.href = '/my-products', 800);
+  } catch (err) { gcHandleError(err); }
+}
+</script>
+</body>
+</html>

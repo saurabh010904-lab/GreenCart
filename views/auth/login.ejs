@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="gc-auth-wrap px-3">
+  <div class="gc-auth-card fade-in">
+    <div class="text-center mb-4">
+      <div class="gc-logo justify-content-center mb-2">🥬<span>Green</span><span class="dot">Cart</span></div>
+      <h5>Welcome back!</h5>
+      <p class="text-muted small">Login to continue shopping</p>
+    </div>
+    <form id="loginForm">
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Email</label>
+        <input type="email" class="form-control" id="email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Password</label>
+        <input type="password" class="form-control" id="password" required>
+        <div class="text-end mt-1"><a href="/forgot-password" class="small">Forgot password?</a></div>
+      </div>
+      <button class="btn btn-brand w-100 mb-3" type="submit">Login</button>
+      <p class="text-center small text-muted">Don't have an account? <a href="/signup">Sign up</a></p>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  try {
+    await axios.post('/api/auth/login', { email, password });
+    window.location.href = "<%= redirect || '/' %>";
+  } catch (err) {
+    gcHandleError(err);
+  }
+});
+</script>
+</body>
+</html>

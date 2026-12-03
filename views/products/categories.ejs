@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>Categories</span></nav>
+  <h4 class="mb-4">Shop by Category</h4>
+  <div class="row g-3">
+    <% categories.forEach(cat => { %>
+      <div class="col-4 col-md-2">
+        <a href="/category/<%= cat.slug %>" class="text-decoration-none text-reset">
+          <div class="gc-category-card">
+            <% if (cat.image) { %><img src="<%= cat.image %>" alt="<%= cat.name %>"><% } else { %>
+              <i class="bi bi-basket cat-icon d-block text-brand" style="font-size:2.5rem"></i>
+            <% } %>
+            <div class="small fw-semibold mt-1"><%= cat.name %></div>
+          </div>
+        </a>
+      </div>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

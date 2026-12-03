@@ -1,0 +1,16 @@
+<% if (user) { %>
+<button class="gc-ai-fab" id="gcAiFab"><i class="bi bi-stars"></i> Ask AI</button>
+<div class="gc-ai-panel" id="gcAiPanel">
+  <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+    <strong class="small"><i class="bi bi-stars text-brand"></i> Grocery Assistant</strong>
+    <button class="btn btn-sm" id="gcAiClose"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="gc-ai-messages" id="gcAiMessages">
+    <div class="gc-ai-msg bot">Hi! Ask me about substitutions, storage tips, or what to cook tonight 🍅</div>
+  </div>
+  <form id="gcAiForm" class="p-2 border-top d-flex gap-2">
+    <input type="text" id="gcAiInput" class="form-control form-control-sm" placeholder="Type a message...">
+    <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-send"></i></button>
+  </form>
+</div>
+<% } %>

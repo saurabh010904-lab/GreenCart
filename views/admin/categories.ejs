@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/admin-header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">Manage Categories</h4>
+  <button class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#catModal">+ Add Category</button>
+</div>
+
+<div class="row g-3">
+  <% categories.forEach(cat => { %>
+    <div class="col-md-3">
+      <div class="gc-card p-3 text-center">
+        <img src="<%= cat.image || '/images/placeholder.svg' %>" width="50" height="50" style="object-fit:contain" class="mb-2">
+        <div class="fw-semibold small"><%= cat.name %></div>
+        <div class="small text-muted"><%= cat.parent?.name || 'Top level' %></div>
+        <button class="btn btn-sm btn-link text-danger mt-1" onclick="deleteCategory('<%= cat._id %>')">Deactivate</button>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="modal fade" id="catModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Add Category</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="catForm" enctype="multipart/form-data">
+          <input class="form-control mb-2" name="name" placeholder="Category Name" required>
+          <input class="form-control mb-2" name="slug" placeholder="Slug (e.g. fruits-vegetables)" required>
+          <select class="form-select mb-2" name="parent">
+            <option value="">Top-level category</option>
+            <% categories.forEach(c => { %><option value="<%= c._id %>"><%= c.name %></option><% }) %>
+          </select>
+          <input type="file" class="form-control mb-2" name="image" accept="image/*">
+          <button class="btn btn-brand w-100" type="submit">Save Category</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>
+<%- include('../partials/scripts') %>
+<script>
+document.getElementById('catForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await axios.post('/admin/categories', new FormData(e.target), { headers: { 'Content-Type': 'multipart/form-data' } });
+    gcToast('Category added!');
+    setTimeout(() => location.reload(), 800);
+  } catch (err) { gcHandleError(err); }
+});
+async function deleteCategory(id) {
+  if (!confirm('Deactivate this category?')) return;
+  try { await axios.delete(`/admin/categories/${id}`); location.reload(); } catch (err) { gcHandleError(err); }
+}
+</script>
+</body>
+</html>

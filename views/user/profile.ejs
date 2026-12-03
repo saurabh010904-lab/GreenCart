@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>My Profile</span></nav>
+
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="gc-card p-3 text-center">
+        <i class="bi bi-person-circle text-brand" style="font-size:4rem"></i>
+        <h6 class="mt-2 mb-0"><%= user.name %></h6>
+        <p class="small text-muted"><%= user.email %></p>
+      </div>
+      <div class="gc-card p-2 mt-3">
+        <a href="/profile" class="d-block p-2 rounded bg-brand-light text-brand small fw-semibold">Profile Details</a>
+        <a href="/addresses" class="d-block p-2 rounded small">Manage Addresses</a>
+        <a href="/my-orders" class="d-block p-2 rounded small">My Orders</a>
+        <a href="/wishlist" class="d-block p-2 rounded small">Wishlist</a>
+      </div>
+    </div>
+
+    <div class="col-lg-9">
+      <div class="gc-card p-4">
+        <h5 class="mb-4">Profile Details</h5>
+        <form id="profileForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Full Name</label>
+              <input type="text" class="form-control" id="name" value="<%= user.name %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" class="form-control" value="<%= user.email %>" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Phone</label>
+              <input type="tel" class="form-control" id="phone" value="<%= user.phone || '' %>">
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <h6 class="mb-3">Diet Preferences <span class="small text-muted">(used by AI meal planner &amp; diet tools)</span></h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Goal</label>
+              <select class="form-select" id="goal">
+                <option value="">Select</option>
+                <option value="weight-loss" <%= user.dietPreferences?.goal === 'weight-loss' ? 'selected':'' %>>Weight Loss</option>
+                <option value="muscle-gain" <%= user.dietPreferences?.goal === 'muscle-gain' ? 'selected':'' %>>Muscle Gain</option>
+                <option value="maintenance" <%= user.dietPreferences?.goal === 'maintenance' ? 'selected':'' %>>Maintenance</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Diet Type</label>
+              <select class="form-select" id="dietType">
+                <option value="">Select</option>
+                <option value="veg" <%= user.dietPreferences?.dietType === 'veg' ? 'selected':'' %>>Vegetarian</option>
+                <option value="non-veg" <%= user.dietPreferences?.dietType === 'non-veg' ? 'selected':'' %>>Non-Vegetarian</option>
+                <option value="vegan" <%= user.dietPreferences?.dietType === 'vegan' ? 'selected':'' %>>Vegan</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Allergies (comma separated)</label>
+              <input type="text" class="form-control" id="allergies" value="<%= (user.dietPreferences?.allergies || []).join(', ') %>">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-brand mt-4">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await axios.patch('/api/users/me', {
+      name: document.getElementById('name').value,
+      phone: document.getElementById('phone').value,
+      dietPreferences: {
+        goal: document.getElementById('goal').value,
+        dietType: document.getElementById('dietType').value,
+        allergies: document.getElementById('allergies').value.split(',').map(s => s.trim()).filter(Boolean)
+      }
+    });
+    gcToast('Profile updated!');
+  } catch (err) { gcHandleError(err); }
+});
+</script>
+</body>
+</html>

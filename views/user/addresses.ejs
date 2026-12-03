@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3"><a href="/">Home</a> / <span>Addresses</span></nav>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">My Addresses</h4>
+    <button class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addressModal" onclick="resetForm()">+ Add Address</button>
+  </div>
+
+  <div class="row g-3" id="addressGrid">
+    <% user.addresses.forEach(addr => { %>
+      <div class="col-md-6">
+        <div class="gc-card p-3">
+          <div class="d-flex justify-content-between">
+            <span class="badge bg-brand-light text-brand"><%= addr.label %></span>
+            <% if (addr.isDefault) { %><span class="badge bg-success">Default</span><% } %>
+          </div>
+          <div class="fw-semibold small mt-2"><%= addr.fullName %> · <%= addr.phone %></div>
+          <div class="small text-muted"><%= addr.line1 %>, <%= addr.line2 %>, <%= addr.city %>, <%= addr.state %> - <%= addr.pincode %></div>
+          <div class="mt-2 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-brand" onclick='editAddress(<%- JSON.stringify(addr) %>)'>Edit</button>
+            <button class="btn btn-sm btn-link text-danger" onclick="deleteAddress('<%= addr._id %>')">Delete</button>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+    <% if (user.addresses.length === 0) { %>
+      <div class="col-12 text-center text-muted py-5">No addresses saved yet.</div>
+    <% } %>
+  </div>
+</main>
+
+<!-- Address Modal -->
+<div class="modal fade" id="addressModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Address</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="addressForm">
+          <input type="hidden" id="addressId">
+          <div class="row g-2">
+            <div class="col-6"><input class="form-control mb-2" id="label" placeholder="Label (Home/Work)"></div>
+            <div class="col-6"><input class="form-control mb-2" id="fullName" placeholder="Full Name" required></div>
+            <div class="col-12"><input class="form-control mb-2" id="phone" placeholder="Phone" required></div>
+            <div class="col-12"><input class="form-control mb-2" id="line1" placeholder="Address Line 1" required></div>
+            <div class="col-12"><input class="form-control mb-2" id="line2" placeholder="Address Line 2"></div>
+            <div class="col-6"><input class="form-control mb-2" id="city" placeholder="City" required></div>
+            <div class="col-6"><input class="form-control mb-2" id="state" placeholder="State" required></div>
+            <div class="col-6"><input class="form-control mb-2" id="pincode" placeholder="Pincode" required></div>
+            <div class="col-6 d-flex align-items-center"><label class="form-check-label small"><input type="checkbox" class="form-check-input me-2" id="isDefault">Set as default</label></div>
+          </div>
+          <button class="btn btn-brand w-100 mt-2" type="submit">Save Address</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+function resetForm() {
+  document.getElementById('addressForm').reset();
+  document.getElementById('addressId').value = '';
+}
+function editAddress(addr) {
+  document.getElementById('addressId').value = addr._id;
+  document.getElementById('label').value = addr.label || '';
+  document.getElementById('fullName').value = addr.fullName || '';
+  document.getElementById('phone').value = addr.phone || '';
+  document.getElementById('line1').value = addr.line1 || '';
+  document.getElementById('line2').value = addr.line2 || '';
+  document.getElementById('city').value = addr.city || '';
+  document.getElementById('state').value = addr.state || '';
+  document.getElementById('pincode').value = addr.pincode || '';
+  document.getElementById('isDefault').checked = !!addr.isDefault;
+  new bootstrap.Modal(document.getElementById('addressModal')).show();
+}
+async function deleteAddress(id) {
+  if (!confirm('Delete this address?')) return;
+  try {
+    await axios.delete(`/api/users/me/addresses/${id}`);
+    location.reload();
+  } catch (err) { gcHandleError(err); }
+}
+document.getElementById('addressForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('addressId').value;
+  const payload = {
+    label: document.getElementById('label').value || 'Home',
+    fullName: document.getElementById('fullName').value,
+    phone: document.getElementById('phone').value,
+    line1: document.getElementById('line1').value,
+    line2: document.getElementById('line2').value,
+    city: document.getElementById('city').value,
+    state: document.getElementById('state').value,
+    pincode: document.getElementById('pincode').value,
+    isDefault: document.getElementById('isDefault').checked
+  };
+  try {
+    if (id) await axios.patch(`/api/users/me/addresses/${id}`, payload);
+    else await axios.post('/api/users/me/addresses', payload);
+    gcToast('Address saved!');
+    setTimeout(() => location.reload(), 600);
+  } catch (err) { gcHandleError(err); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="container my-4">
+  <nav class="gc-breadcrumb mb-3">
+    <a href="/">Home</a> / <span><%= typeof activeCategory !== 'undefined' ? activeCategory.name : 'All Products' %></span>
+  </nav>
+
+  <div class="row">
+    <div class="col-lg-3 mb-4">
+      <div class="gc-card p-3">
+        <h6 class="mb-3">Categories</h6>
+        <ul class="list-unstyled small">
+          <% (categories || []).forEach(cat => { %>
+            <li class="mb-2"><a href="/category/<%= cat.slug %>" class="text-reset"><%= cat.name %></a></li>
+          <% }) %>
+        </ul>
+        <hr>
+        <h6 class="mb-3">Sort By</h6>
+        <select class="form-select form-select-sm" id="sortSelect">
+          <option value="">Newest</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="col-lg-9">
+      <h4 class="mb-3"><%= typeof activeCategory !== 'undefined' ? activeCategory.name : 'All Products' %></h4>
+      <div class="row g-3" id="productGrid">
+        <% for (let i=0;i<8;i++) { %>
+          <div class="col-6 col-md-4 col-lg-3 skeleton-item">
+            <div class="skeleton" style="height:220px"></div>
+          </div>
+        <% } %>
+      </div>
+      <div class="text-center mt-4">
+        <button class="btn btn-outline-brand d-none" id="loadMoreBtn">Load More</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+<script>
+let currentPage = 1;
+const categoryId = "<%= typeof activeCategory !== 'undefined' ? activeCategory._id : '' %>";
+
+async function loadProducts(page = 1, sort = '') {
+  const grid = document.getElementById('productGrid');
+  if (page === 1) grid.innerHTML = Array(8).fill('<div class="col-6 col-md-4 col-lg-3"><div class="skeleton" style="height:220px"></div></div>').join('');
+
+  try {
+    const params = new URLSearchParams({ page, sort });
+    if (categoryId) params.append('category', categoryId);
+    const { data } = await axios.get(`/api/products?${params}`);
+    if (!data.products.length) {
+      grid.innerHTML = '<div class="col-12 text-center text-muted py-5">No products found.</div>';
+      return;
+    }
+    grid.innerHTML = data.products.map(p => `<div class="col-6 col-md-4 col-lg-3">${renderCard(p)}</div>`).join('');
+    document.getElementById('loadMoreBtn').classList.toggle('d-none', page >= data.pagination.pages);
+    currentPage = page;
+  } catch (e) { console.error(e); }
+}
+
+function renderCard(p) {
+  const discount = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+  return `
+    <div class="gc-product-card fade-in">
+      ${discount > 0 ? `<span class="gc-discount-tag">${discount}% OFF</span>` : ''}
+      <button class="gc-wishlist-btn" data-product-id="${p._id}"><i class="bi bi-heart"></i></button>
+      <a href="/products/${p.slug}" class="text-decoration-none text-reset">
+        <div class="gc-product-img-wrap"><img src="${p.images?.[0] || '/images/placeholder.svg'}" alt="${p.name}" loading="lazy"></div>
+        <div class="p-2">
+          <div class="small text-muted">${p.unit}</div>
+          <div class="fw-semibold small text-truncate">${p.name}</div>
+          <div class="d-flex align-items-baseline gap-2 mt-1">
+            <span class="fw-bold">₹${p.price}</span>
+            ${p.mrp > p.price ? `<span class="small text-muted text-decoration-line-through">₹${p.mrp}</span>` : ''}
+          </div>
+        </div>
+      </a>
+      <div class="p-2 pt-0">
+        <button class="gc-add-btn gc-add-to-cart-btn" data-product-id="${p._id}">ADD +</button>
+      </div>
+    </div>`;
+}
+
+document.getElementById('sortSelect').addEventListener('change', (e) => loadProducts(1, e.target.value));
+document.getElementById('loadMoreBtn').addEventListener('click', () => loadProducts(currentPage + 1, document.getElementById('sortSelect').value));
+
+loadProducts();
+</script>
+</body>
+</html>

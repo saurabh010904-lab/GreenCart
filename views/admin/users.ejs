@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body>
+<%- include('../partials/admin-header') %>
+<h4 class="mb-4">Manage Users</h4>
+<div class="gc-card p-3">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td class="small"><%= u.name %></td>
+            <td class="small"><%= u.email %></td>
+            <td class="small"><%= u.phone || '-' %></td>
+            <td class="small"><%= new Date(u.createdAt).toLocaleDateString('en-IN') %></td>
+            <td><span class="badge bg-<%= u.isBlocked ? 'danger' : 'success' %>"><%= u.isBlocked ? 'Blocked' : 'Active' %></span></td>
+            <td><button class="btn btn-sm btn-outline-brand" onclick="toggleBlock('<%= u._id %>')"><%= u.isBlocked ? 'Unblock' : 'Block' %></button></td>
+          </tr>
+        <% }) %>
+        <% if (users.length === 0) { %><tr><td colspan="6" class="text-center text-muted small py-3">No users yet</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/admin-footer') %>
+<%- include('../partials/scripts') %>
+<script>
+async function toggleBlock(id) {
+  try { await axios.patch(`/admin/users/${id}/toggle-block`); location.reload(); } catch (err) { gcHandleError(err); }
+}
+</script>
+</body>
+</html>
